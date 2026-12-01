@@ -2,123 +2,134 @@ import argparse
 import asyncio
 import sys
 from pathlib import Path
+from typing import List, Optional
 
 from rich.console import Console
 
 from shadowtrace.core.client import AsyncHttpClient
-from shadowtrace.core.reporter import ReportEngine
-from shadowtrace.modules.domain import DomainReconModule
-from shadowtrace.modules.username import UsernameReconModule
+from shadowtrace.core.proxy import ProxyRotator
+from shadowtrace.models.target import ScanResult
+from shadowtrace.modules.base import BaseReconModule
+from shadowtrace.reporters.console import ReportEngine
+
+MODES = {
+    "user": "Username Reconnaissance",
+    "domain": "Domain Infrastructure Recon",
+    "dns": "DNS & Subdomains (crt.sh)",
+    "metadata": "Image Metadata (EXIF/GPS)",
+}
 
 
-def parse_arguments() -> argparse.Namespace:
-    """Конфігурація та парсинг аргументів командного рядка."""
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="shadowtrace",
         description="ShadowTrace: Модульний асинхронний OSINT-інструмент розвідки.",
         epilog="Приклади: shadowtrace -u torvalds --html  |  shadowtrace -d github.com",
     )
 
-    target_group = parser.add_mutually_exclusive_group(required=True)
-    target_group.add_argument(
-        "-u", "--user",
-        type=str,
-        help="Цільовий нікнейм для пошуку по соціальних платформах.",
-    )
-    target_group.add_argument(
-        "-d", "--domain",
-        type=str,
-        help="Цільовий домен для пасивної інфраструктурної розвідки (DNS/файли).",
-    )
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("-u", "--user", help="Нікнейм для пошуку по платформах.")
+    group.add_argument("-d", "--domain", help="Домен: DNS A-записи, robots/security/sitemap.")
+    group.add_argument("--dns", help="Домен: DNS-записи та піддомени з crt.sh.")
+    group.add_argument("-m", "--metadata", help="Шлях до зображення для аналізу EXIF/GPS.")
 
-    parser.add_argument(
-        "-c", "--concurrency",
-        type=int,
-        default=10,
-        help="Максимальна кількість одночасних з'єднань (за замовчуванням: 10).",
-    )
+    parser.add_argument("-c", "--concurrency", type=int, default=10, help="Одночасні з'єднання.")
+    parser.add_argument("-t", "--timeout", type=int, default=8, help="Таймаут запиту, с.")
+    parser.add_argument("-p", "--proxy-file", type=Path, help="Файл зі списком проксі.")
+    parser.add_argument("-o", "--output-dir", type=Path, help="Каталог для звітів.")
+    parser.add_argument("--html", action="store_true", help="Додатково зберегти HTML-звіт.")
+    parser.add_argument("--no-json", action="store_true", help="Не зберігати JSON-звіт.")
+    return parser
 
-    parser.add_argument(
-        "-t", "--timeout",
-        type=int,
-        default=8,
-        help="Таймаут відповіді одного запиту в секундах (за замовчуванням: 8).",
-    )
 
-    parser.add_argument(
-        "--html",
-        action="store_true",
-        help="Згенерувати додатковий візуальний HTML-звіт.",
-    )
+def select_mode(args: argparse.Namespace) -> tuple:
+    """Повертає (режим, ціль) за переданими аргументами."""
+    for mode in MODES:
+        value = getattr(args, mode)
+        if value:
+            return mode, value
+    raise ValueError("Не вказано ціль")
 
-    parser.add_argument(
-        "--no-json",
-        action="store_true",
-        help="Вимкнути автоматичне збереження результатів у JSON.",
-    )
 
-    return parser.parse_args()
+def build_module(mode: str, client: AsyncHttpClient) -> BaseReconModule:
+    # Імпорти всередині: кожен режим тягне лише свої залежності.
+    if mode == "user":
+        from shadowtrace.modules.username import UsernameReconModule
+
+        return UsernameReconModule(client)
+    if mode == "domain":
+        from shadowtrace.modules.domain import DomainReconModule
+
+        return DomainReconModule(client)
+    if mode == "dns":
+        from shadowtrace.modules.dns_recon import DnsReconModule
+
+        return DnsReconModule(client)
+    from shadowtrace.modules.metadata import MetadataReconModule
+
+    return MetadataReconModule(client)
 
 
 async def run_cli(args: argparse.Namespace) -> int:
     """Головний цикл виконання розвідувального сценарію."""
     console = Console()
     reporter = ReportEngine(console=console)
+    mode, target = select_mode(args)
 
-    target = args.user if args.user else args.domain
-    mode_label = "Username Reconnaissance" if args.user else "Domain Infrastructure Recon"
-
-    console.print(
-        "\n[bold cyan]─── ShadowTrace OSINT Reconnaissance Framework ───[/bold cyan]"
-    )
-    console.print(f"[*] Режим: [bold magenta]{mode_label}[/bold magenta]")
+    console.print("\n[bold cyan]─── ShadowTrace OSINT Reconnaissance Framework ───[/bold cyan]")
+    console.print(f"[*] Режим: [bold magenta]{MODES[mode]}[/bold magenta]")
     console.print(f"[*] Ціль: [bold yellow]{target}[/bold yellow]")
-    console.print(f"[*] Потік конкурентності: [green]{args.concurrency}[/green] | Таймаут: [green]{args.timeout}s[/green]\n")
+
+    rotator: Optional[ProxyRotator] = None
+    if args.proxy_file:
+        rotator = ProxyRotator.from_file(args.proxy_file)
+        if rotator.total_count == 0:
+            console.print(f"[bold red][!] Проксі не знайдено у файлі {args.proxy_file}[/bold red]")
+            return 1
+        console.print(f"[*] Проксі: [green]{rotator.total_count}[/green]")
+    console.print(
+        f"[*] Конкурентність: [green]{args.concurrency}[/green] | "
+        f"Таймаут: [green]{args.timeout}s[/green]\n"
+    )
 
     client = AsyncHttpClient(
-        concurrency=args.concurrency,
-        timeout=args.timeout,
+        concurrency=args.concurrency, timeout=args.timeout, proxy_rotator=rotator
     )
     await client.init_session()
 
     try:
-        if args.user:
-            module = UsernameReconModule(client)
-            if not module.sites:
-                console.print("[bold red][!] Помилка: Сигнатурна база data/sites.json порожня або відсутня.[/bold red]")
-                return 1
-            status_msg = f"[bold green]Сканування {len(module.sites)} платформ для '{target}'...[/bold green]"
-        else:
-            module = DomainReconModule(client)
-            status_msg = f"[bold green]Аудит інфраструктури домену '{target}'...[/bold green]"
+        module = build_module(mode, client)
+        if mode == "user" and not getattr(module, "sites", None):
+            console.print("[bold red][!] Сигнатурна база data/sites.json порожня або відсутня.[/bold red]")
+            return 1
 
-        with console.status(status_msg, spinner="dots"):
-            results = await module.run(target)
+        try:
+            with console.status("[bold green]Виконую розвідку...[/bold green]", spinner="dots"):
+                results: List[ScanResult] = await module.run(target)
+        except ValueError as exc:
+            console.print(f"[bold red][!] {exc}[/bold red]")
+            return 2
 
         reporter.print_results_table(target, results)
 
         if not args.no_json:
-            json_path = reporter.export_json(target, results)
-            console.print(f"[bold green][✓] JSON-звіт збережено:[/bold green] [cyan]{json_path}[/cyan]")
-
+            path = reporter.export_json(target, results, args.output_dir)
+            console.print(f"[bold green][✓] JSON-звіт:[/bold green] [cyan]{path}[/cyan]")
         if args.html:
-            html_path = reporter.export_html(target, results)
-            console.print(f"[bold green][✓] HTML-звіт збережено:[/bold green] [cyan]{html_path}[/cyan]")
-
+            path = reporter.export_html(target, results, args.output_dir)
+            console.print(f"[bold green][✓] HTML-звіт:[/bold green] [cyan]{path}[/cyan]")
         console.print()
         return 0
-
     finally:
         await client.close()
 
 
-def main():
-    args = parse_arguments()
-    exit_code = asyncio.run(run_cli(args))
-    sys.exit(exit_code)
+def main() -> None:
+    args = build_parser().parse_args()
+    sys.exit(asyncio.run(run_cli(args)))
 
 
-# Аліас для консольного входу (pyproject.toml / setup.py)
+# Аліас для консольного входу (pyproject.toml)
 app = main
 
 if __name__ == "__main__":

@@ -1,5 +1,6 @@
 import asyncio
 import socket
+import time
 from typing import List
 
 from shadowtrace.core.client import AsyncHttpClient
@@ -23,7 +24,7 @@ class DomainReconModule(BaseReconModule):
 
     async def _resolve_dns(self, domain: str) -> ScanResult:
         """Асинхронний DNS-запит для визначення IP-адрес хоста."""
-        start_time = asyncio.get_event_loop().time()
+        start_time = time.perf_counter()
         loop = asyncio.get_running_loop()
 
         try:
@@ -60,7 +61,7 @@ class DomainReconModule(BaseReconModule):
     async def _check_web_endpoint(self, domain: str, path: str, label: str) -> ScanResult:
         """Перевіряє публічні мета-файли домену (robots.txt, security.txt, sitemap.xml)."""
         url = f"https://{domain}{path}"
-        start_time = asyncio.get_event_loop().time()
+        start_time = time.perf_counter()
 
         status_code, body = await self.client.fetch(url)
         duration = self.measure_time(start_time)
