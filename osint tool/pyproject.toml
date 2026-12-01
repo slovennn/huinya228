@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shadowtrace"
+version = "1.0.0"
+description = "Modular Asynchronous OSINT Reconnaissance CLI Framework"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "aiohttp>=3.9.0",
+    "pydantic>=2.5.0",
+    "rich>=13.7.0",
+]
+
+[project.scripts]
+shadowtrace = "shadowtrace.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]

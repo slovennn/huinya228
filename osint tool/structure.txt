@@ -1,0 +1,37 @@
+shadowtrace/
+├── .github/
+│   └── workflows/
+│       └── tests.yml            # CI/CD: автотести та flake8/black
+├── data/
+│   └── sites.json               # Сигнатури ресурсів (URL, селектори, маркери)
+├── src/
+│   └── shadowtrace/
+│       ├── __init__.py          # Версія пакета
+│       ├── cli.py               # Точка входу CLI (Typer / Click / Argparse)
+│       ├── config.py            # Налаштування, ліміти, дефолтні хедери
+│       ├── core/                # Системне ядро (Network & Async Engine)
+│       │   ├── __init__.py
+│       │   ├── client.py        # Обгортка aiohttp.ClientSession з ретраями
+│       │   ├── limiter.py       # Семафори та rate-limiting
+│       │   └── proxy.py         # Ротатор проксі-серверів
+│       ├── modules/             # Модулі OSINT-розвідки
+│       │   ├── __init__.py
+│       │   ├── base.py          # Базовий абстрактний клас для модулів
+│       │   ├── username.py      # Пошук за нікнеймом
+│       │   ├── dns_recon.py     # Перевірка DNS / субдоменів
+│       │   └── metadata.py      # Аналіз EXIF / PDF-метаданих
+│       ├── models/              # Схеми даних
+│       │   ├── __init__.py
+│       │   └── target.py        # Pydantic-моделі результатів
+│       └── reporters/           # Форматування та експорт результатів
+│           ├── __init__.py
+│           ├── console.py       # Рендеринг у термінал через Rich
+│           ├── json_export.py   # Експорт у JSON / JSONL
+│           └── html_export.py   # Генерація статичного HTML через Jinja2
+├── tests/                       # Модульні та інтеграційні тести
+│   ├── test_client.py
+│   └── test_username.py
+├── .gitignore                   # Ігнорування venv, .env, __pycache__, logs
+├── pyproject.toml               # Конфігурація пакета, Poetry / Flit / Ruff
+├── requirements.txt             # Залежності проєкту
+└── README.md                    # Документація, встановлення та приклади

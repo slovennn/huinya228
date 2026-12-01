@@ -1,0 +1,2 @@
+[console_scripts]
+shadowtrace = shadowtrace.cli:app

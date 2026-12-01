@@ -1,0 +1,112 @@
+{
+  "sites": [
+    {
+      "name": "GitHub",
+      "url_template": "https://github.com/{}",
+      "check_type": "status_code",
+      "error_code": 404,
+      "category": "developer"
+    },
+    {
+      "name": "GitLab",
+      "url_template": "https://gitlab.com/{}",
+      "check_type": "status_code",
+      "error_code": 404,
+      "category": "developer"
+    },
+    {
+      "name": "DockerHub",
+      "url_template": "https://hub.docker.com/v2/users/{}/",
+      "check_type": "status_code",
+      "error_code": 404,
+      "category": "developer"
+    },
+    {
+      "name": "Telegram",
+      "url_template": "https://t.me/{}",
+      "check_type": "message",
+      "error_code": 200,
+      "error_message": "If you have <strong>Telegram</strong>, you can contact <a class=\"tgme_username_link\"",
+      "category": "messaging"
+    },
+    {
+      "name": "Reddit",
+      "url_template": "https://www.reddit.com/user/{}/about.json",
+      "check_type": "status_code",
+      "error_code": 404,
+      "category": "social"
+    },
+    {
+      "name": "Pinterest",
+      "url_template": "https://www.pinterest.com/{}/",
+      "check_type": "status_code",
+      "error_code": 404,
+      "category": "social"
+    },
+    {
+      "name": "Steam",
+      "url_template": "https://steamcommunity.com/id/{}",
+      "check_type": "message",
+      "error_code": 200,
+      "error_message": "The specified profile could not be found",
+      "category": "gaming"
+    },
+    {
+      "name": "Chess.com",
+      "url_template": "https://api.chess.com/pub/player/{}",
+      "check_type": "status_code",
+      "error_code": 404,
+      "category": "gaming"
+    },
+    {
+      "name": "Vimeo",
+      "url_template": "https://vimeo.com/{}",
+      "check_type": "status_code",
+      "error_code": 404,
+      "category": "media"
+    },
+    {
+      "name": "SoundCloud",
+      "url_template": "https://soundcloud.com/{}",
+      "check_type": "status_code",
+      "error_code": 404,
+      "category": "media"
+    },
+    {
+      "name": "Medium",
+      "url_template": "https://medium.com/@{}",
+      "check_type": "status_code",
+      "error_code": 404,
+      "category": "blog"
+    },
+    {
+      "name": "Dev.to",
+      "url_template": "https://dev.to/{}",
+      "check_type": "status_code",
+      "error_code": 404,
+      "category": "developer"
+    },
+    {
+      "name": "HackerNews",
+      "url_template": "https://news.ycombinator.com/user?id={}",
+      "check_type": "message",
+      "error_code": 200,
+      "error_message": "No such user.",
+      "category": "developer"
+    },
+    {
+      "name": "Patreon",
+      "url_template": "https://www.patreon.com/{}",
+      "check_type": "status_code",
+      "error_code": 404,
+      "category": "finance"
+    },
+    {
+      "name": "BuyMeACoffee",
+      "url_template": "https://www.buymeacoffee.com/{}",
+      "check_type": "status_code",
+      "error_code": 404,
+      "category": "finance"
+    }
+  ]
+}

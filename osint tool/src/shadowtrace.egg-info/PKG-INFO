@@ -1,0 +1,49 @@
+Metadata-Version: 2.4
+Name: shadowtrace
+Version: 0.1.0
+Summary: Async, extensible OSINT reconnaissance toolkit
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: aiohttp>=3.9
+Requires-Dist: dnspython>=2.6
+Requires-Dist: jinja2>=3.1
+Requires-Dist: pydantic>=2.6
+Requires-Dist: rich>=13.7
+Requires-Dist: typer>=0.12
+Provides-Extra: test
+Requires-Dist: pytest>=8; extra == "test"
+Requires-Dist: pytest-asyncio>=0.23; extra == "test"
+Requires-Dist: aioresponses>=0.7; extra == "test"
+Requires-Dist: black>=24; extra == "test"
+Requires-Dist: flake8>=7; extra == "test"
+
+# ShadowTrace
+
+ShadowTrace is a small asynchronous OSINT reconnaissance toolkit for authorized, public-information research. It supports username signature checks, DNS discovery, local file metadata, and JSON/JSONL/HTML reports.
+
+## Install
+
+```bash
+python -m venv .venv
+.venv\\Scripts\\activate
+python -m pip install -e .[test]
+```
+
+## Usage
+
+```bash
+shadowtrace scan alice --kind username
+shadowtrace scan example.org --kind domain
+shadowtrace scan ./document.pdf --kind file --output report.json
+shadowtrace scan alice --kind username --output report.html --html
+```
+
+Network checks are intentionally rate-limited. Use only against systems and data you are authorized to inspect, and customize `data/sites.json` for permitted sources.
+
+## Development
+
+```bash
+pytest
+black --check .
+flake8 src tests
+```
