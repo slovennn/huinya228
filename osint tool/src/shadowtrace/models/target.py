@@ -1,14 +1,9 @@
 from datetime import datetime, timezone
 from typing import Any, Dict, Literal, Optional
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, Field
 
 
 class ScanResult(BaseModel):
-    model_config = ConfigDict(
-        # Дозволяє коректно серіалізувати дату/час в ISO-8601 формат
-        json_encoders={datetime: lambda v: v.isoformat()}
-    )
-
     category: str = Field(
         ...,
         description="Тип модуля: 'username', 'dns', 'metadata' або 'domain'",
