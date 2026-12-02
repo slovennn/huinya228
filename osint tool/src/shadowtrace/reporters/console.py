@@ -30,6 +30,8 @@ def _details(r: ScanResult) -> str:
             shown = ", ".join(subs[:10]) + (f" … (+{len(subs) - 10})" if len(subs) > 10 else "")
             return escape(f"{meta['count']} піддоменів: {shown}") if subs else "-"
         return escape("; ".join(meta.get("values", []))) or meta.get("reason", "-")
+    if r.category == "domain":
+        return escape(str(meta.get("summary", "-")))
     if r.category == "metadata":
         if "reason" in meta:
             return escape(meta["reason"])

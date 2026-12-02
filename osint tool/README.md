@@ -4,6 +4,7 @@
 
 ## Можливості
 - **Username Recon** — паралельна перевірка нікнейма на платформах із `data/sites.json`, детекція WAF.
+- **Domain Recon** — DNS A-записи, `robots.txt`, `security.txt`, `sitemap.xml`.
 - **DNS Recon** — DNS-записи (A, AAAA, MX, NS, TXT, CNAME) і піддомени з логів прозорості сертифікатів (crt.sh).
 - **Metadata Recon** — EXIF/GPS із локальних зображень.
 - **Звітність** — таблиця в консолі (Rich), експорт у JSON і HTML.
@@ -16,16 +17,18 @@ venv\Scripts\activate        # Linux/macOS: source venv/bin/activate
 pip install -r requirements.txt
 pip install -e .
 ```
-Потрібен Python 3.11+.
+Потрібен Python 3.10+.
 
 ## Використання
 ```bash
-shadowtrace username torvalds -c 15 --html
-shadowtrace dns example.com
-shadowtrace metadata photo.jpg
-python -m shadowtrace username torvalds -p proxies.txt -o out/
+shadowtrace -u torvalds --html          # нікнейм
+shadowtrace -d github.com               # DNS A + robots/security/sitemap
+shadowtrace --dns example.com           # DNS-записи + піддомени (crt.sh)
+shadowtrace -m photo.jpg                # EXIF/GPS
+python -m shadowtrace -u torvalds -p proxies.txt -o out/
 ```
-Опції: `-c` конкурентність, `-t` таймаут, `-p` файл проксі, `--no-json`, `--html`, `-o` каталог звітів.
+Опції: `-c` конкурентність, `-t` таймаут, `-p` файл проксі, `-o` каталог звітів, `--html`, `--no-json`.
+Звіти зберігаються в `reports/` (JSON, за бажанням HTML).
 
 ## Додавання платформи
 Додайте запис у `data/sites.json`:

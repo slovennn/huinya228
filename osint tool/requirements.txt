@@ -2,14 +2,10 @@ aiohttp>=3.9
 dnspython>=2.6
 jinja2>=3.1
 pillow>=10
-pydantic>=2.6
+pydantic>=2.5
 rich>=13.7
-typer>=0.12
+# тести та стиль
 pytest>=8
 pytest-asyncio>=0.23
-aioresponses>=0.7
 black>=24
 flake8>=7
-aiohttp>=3.9.0
-pydantic>=2.5.0
-rich>=13.7.0
